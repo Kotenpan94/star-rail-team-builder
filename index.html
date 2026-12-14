@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Star Rail Team Builder</title>
+  <meta name="description" content="Browse Honkai: Star Rail characters, see what they need to ascend, and save favorites. A fan project by Gabe Goldsteen.">
+  <link rel="stylesheet" href="styles/main.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#/characters">Star Rail Team Builder</a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#/characters" data-tab="characters">Characters</a>
+      <a href="#/favorites" data-tab="favorites">Favorites</a>
+      <a href="#/about" data-tab="about">About</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-characters" class="view" hidden>
+      <form class="filters" role="search" onsubmit="return false">
+        <label class="field grow">
+          <span>Search</span>
+          <input id="q" type="search" placeholder="Name, path or element" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Path</span>
+          <select id="f-path"><option value="">All</option></select>
+        </label>
+        <label class="field">
+          <span>Element</span>
+          <select id="f-element"><option value="">All</option></select>
+        </label>
+        <label class="field">
+          <span>Rarity</span>
+          <select id="f-rarity">
+            <option value="">All</option>
+            <option value="5">5★</option>
+            <option value="4">4★</option>
+          </select>
+        </label>
+      </form>
+      <p id="status" class="status" role="status">Loading characters…</p>
+      <ul id="grid" class="grid"></ul>
+    </section>
+
+    <section id="view-favorites" class="view" hidden>
+      <div class="row">
+        <h1>Favorites</h1>
+        <button id="clear-favs" type="button" class="btn ghost">Clear all</button>
+      </div>
+      <p id="fav-status" class="status" role="status"></p>
+      <ul id="fav-grid" class="grid"></ul>
+    </section>
+
+    <section id="view-about" class="view" hidden>
+      <h1>About</h1>
+      <p>Browse every Honkai: Star Rail character, filter by Path, Element and rarity, and open a character to see their kit, level 80 stats and everything they need to ascend. Favorites are saved on this device.</p>
+      <p>A remake of my 2022 Genshin Impact Team and Info Builder (RIT IGME 330), rebuilt for Star Rail.</p>
+      <p class="fine">Character data and images come from the community dataset <a href="https://github.com/Mar-7th/StarRailRes" target="_blank" rel="noopener">StarRailRes</a>. This is an unofficial fan project, not affiliated with or endorsed by HoYoverse. Honkai: Star Rail and all related names and art belong to HoYoverse.</p>
+    </section>
+  </main>
+
+  <dialog id="detail" aria-labelledby="d-name">
+    <div class="detail">
+      <button type="button" class="close" id="d-close" aria-label="Close">×</button>
+      <img id="d-img" class="d-img" alt="">
+      <div class="d-body">
+        <h2 id="d-name"></h2>
+        <p id="d-meta" class="meta"></p>
+        <button id="d-fav" type="button" class="btn"></button>
+        <div id="d-info"><p class="status">Loading details…</p></div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
