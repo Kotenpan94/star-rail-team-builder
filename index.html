@@ -31,9 +31,10 @@
   <div class="app-bar wrap">
     <div class="title">
       <p class="eyebrow">Honkai: Star Rail · fan tool</p>
-      <h1><a href="#/characters">Star Rail Team Builder</a></h1>
+      <h1><a href="#/team">Star Rail Team Builder</a></h1>
     </div>
     <nav class="tabs" aria-label="Sections">
+      <a href="#/team" data-tab="team">Team</a>
       <a href="#/characters" data-tab="characters">Characters</a>
       <a href="#/favorites" data-tab="favorites">Favorites <span id="fav-count" class="count"></span></a>
       <a href="#/about" data-tab="about">About</a>
@@ -41,6 +42,51 @@
   </div>
 
   <main class="wrap">
+    <section id="view-team" class="view team-view" hidden>
+      <ol id="slots" class="slots" aria-label="Team slots"></ol>
+      <div class="toast-row">
+        <p id="team-toast" class="status toast" role="status" aria-live="polite"></p>
+        <button id="jump-check" type="button" class="jump">Team check ↓</button>
+      </div>
+      <div class="team-body">
+        <div class="picker">
+          <label class="field">
+            <span class="sr">Find a character to add</span>
+            <input id="tq" type="search" placeholder="Add a character: name, path or element" autocomplete="off">
+          </label>
+          <div class="scroll"><ul id="pick-grid" class="grid compact"></ul></div>
+        </div>
+        <aside id="team-panel" class="panel" aria-label="Team details">
+          <section>
+            <h3>Team check</h3>
+            <div id="roles" class="roles"></div>
+            <div id="elements" class="el-row"></div>
+            <ul id="tips" class="tips"></ul>
+          </section>
+          <section>
+            <h3>Save &amp; share</h3>
+            <form id="save-form" class="save-form">
+              <label class="field grow"><span class="sr">Team name</span>
+                <input id="team-name" type="text" maxlength="40" placeholder="Team name" required>
+              </label>
+              <button class="btn small" type="submit">Save</button>
+            </form>
+            <div class="btn-row">
+              <button id="copy-link" type="button" class="btn small ghost">Copy share link</button>
+              <button id="clear-team" type="button" class="btn small ghost">Clear team</button>
+            </div>
+            <ul id="saved" class="saved"></ul>
+          </section>
+          <section>
+            <h3>Team materials</h3>
+            <p class="status">Everything this team needs to ascend to level 80.</p>
+            <button id="team-mats-btn" type="button" class="btn small">Show materials</button>
+            <ul id="team-mats" class="mats"></ul>
+          </section>
+        </aside>
+      </div>
+    </section>
+
     <section id="view-characters" class="view" hidden>
       <form class="filters" role="search" onsubmit="return false">
         <label class="field grow">
@@ -78,7 +124,8 @@
 
     <section id="view-about" class="view prose" hidden>
       <h2>About</h2>
-      <p>Browse every Honkai: Star Rail character, filter by Path, Element and rarity, and open a character to see their kit, level 80 stats and everything they need to ascend. Favorites are saved on this device.</p>
+      <p>Build a four-character Honkai: Star Rail team and get a quick check of its damage, support and sustain, the elements it covers, and every material the whole team needs to reach level 80. Save teams on this device or share one as a link.</p>
+      <p>Browse every character, filter by Path, Element and rarity, and open one to see their kit and level 80 stats. Favorites are saved on this device.</p>
       <p>A remake of my 2022 Genshin Impact Team and Info Builder (RIT IGME 330), rebuilt for Star Rail.</p>
       <p class="fine">Character data and images come from the community dataset <a href="https://github.com/Mar-7th/StarRailRes" target="_blank" rel="noopener">StarRailRes</a>. This is an unofficial fan project, not affiliated with or endorsed by HoYoverse. Honkai: Star Rail and all related names and art belong to HoYoverse.</p>
     </section>
@@ -92,7 +139,10 @@
         <p id="d-stars" class="stars"></p>
         <h2 id="d-name"></h2>
         <p id="d-meta" class="meta"></p>
-        <button id="d-fav" type="button" class="btn primary"></button>
+        <div class="btn-row">
+          <button id="d-team" type="button" class="btn primary"></button>
+          <button id="d-fav" type="button" class="btn"></button>
+        </div>
         <div id="d-info"><p class="status">Loading details…</p></div>
       </div>
     </div>
