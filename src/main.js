@@ -50,7 +50,13 @@ function renderGrid() {
     : "No characters match. Try a shorter name or clear a filter.";
 }
 
+function renderFavCount() {
+  const n = getFavorites().length;
+  $("#fav-count").textContent = n ? String(n) : "";
+}
+
 function renderFavorites() {
+  renderFavCount();
   if (!roster) return;
   const favs = getFavorites().map(findCharacter).filter(Boolean);
   ui.favGrid.innerHTML = favs.map(card).join("");
@@ -72,7 +78,12 @@ async function openDetail(id) {
   }
   const token = ++detailToken;
   $("#d-name").textContent = c.displayName;
-  $("#d-meta").textContent = `${"★".repeat(c.rarity)} · ${c.elementName} · ${c.pathName}`;
+  $("#d-stars").textContent = "★".repeat(c.rarity);
+  $("#d-stars").className = `stars r${c.rarity}`;
+  $("#d-meta").innerHTML = `
+    <span class="chip"><img src="${asset(roster.elements[c.element]?.icon)}" alt="" width="20" height="20">${esc(c.elementName)}</span>
+    <span class="chip"><img src="${asset(roster.paths[c.path]?.icon_small)}" alt="" width="20" height="20">${esc(c.pathName)}</span>`;
+  ui.dialog.dataset.el = c.element;
   const img = $("#d-img");
   img.src = asset(c.preview);
   img.alt = c.displayName;
@@ -182,6 +193,7 @@ window.addEventListener("hashchange", route);
 // ---------- start ----------
 
 (async function init() {
+  renderFavCount();
   route();
   try {
     roster = await loadRoster();
@@ -195,6 +207,15 @@ window.addEventListener("hashchange", route);
   const used = (key) => [...new Set(roster.characters.map((c) => c[key]))];
   ui.path.insertAdjacentHTML("beforeend", opts(roster.paths, used("path").sort((a, b) => roster.paths[a].name.localeCompare(roster.paths[b].name))));
   ui.element.insertAdjacentHTML("beforeend", opts(roster.elements, used("element").sort()));
+  // Short "all" labels on narrow screens so the three selects fit one row.
+  const narrow = matchMedia("(max-width: 640px)");
+  const setAllLabels = () => {
+    for (const [sel, word] of [[ui.path, "Path"], [ui.element, "Element"], [ui.rarity, "Rarity"]]) {
+      sel.options[0].textContent = narrow.matches ? word : `${word}: all`;
+    }
+  };
+  narrow.addEventListener("change", setAllLabels);
+  setAllLabels();
   renderGrid();
   route();
 })();

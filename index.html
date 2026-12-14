@@ -5,58 +5,79 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Star Rail Team Builder</title>
   <meta name="description" content="Browse Honkai: Star Rail characters, see what they need to ascend, and save favorites. A fan project by Gabe Goldsteen.">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@700&family=Silkscreen&display=swap">
+  <link rel="preconnect" href="https://raw.githubusercontent.com">
   <link rel="stylesheet" href="styles/main.css">
   <script type="module" src="src/main.js"></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#/characters">Star Rail Team Builder</a>
-    <nav class="tabs" aria-label="Sections">
-      <a href="#/characters" data-tab="characters">Characters</a>
-      <a href="#/favorites" data-tab="favorites">Favorites</a>
-      <a href="#/about" data-tab="about">About</a>
-    </nav>
+    <div class="wrap">
+      <!-- TODO: point this at the live portfolio URL once it has one -->
+      <a class="brand" href="#" aria-label="Gabe Goldsteen portfolio">
+        <span class="monogram" aria-hidden="true">GG</span>
+        <span class="brand-name">Gabe Goldsteen</span>
+      </a>
+      <nav class="header-links">
+        <a href="https://github.com/Kotenpan94/star-rail-team-builder" target="_blank" rel="noopener">Source</a>
+        <a class="back-link" href="#">&larr; Back to portfolio</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
+  <div class="app-bar wrap">
+    <div class="title">
+      <p class="eyebrow">Honkai: Star Rail · fan tool</p>
+      <h1><a href="#/characters">Star Rail Team Builder</a></h1>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#/characters" data-tab="characters">Characters</a>
+      <a href="#/favorites" data-tab="favorites">Favorites <span id="fav-count" class="count"></span></a>
+      <a href="#/about" data-tab="about">About</a>
+    </nav>
+  </div>
+
+  <main class="wrap">
     <section id="view-characters" class="view" hidden>
       <form class="filters" role="search" onsubmit="return false">
         <label class="field grow">
-          <span>Search</span>
+          <span class="sr">Search</span>
           <input id="q" type="search" placeholder="Name, path or element" autocomplete="off">
         </label>
         <label class="field">
-          <span>Path</span>
-          <select id="f-path"><option value="">All</option></select>
+          <span class="sr">Path</span>
+          <select id="f-path"><option value="">Path: all</option></select>
         </label>
         <label class="field">
-          <span>Element</span>
-          <select id="f-element"><option value="">All</option></select>
+          <span class="sr">Element</span>
+          <select id="f-element"><option value="">Element: all</option></select>
         </label>
         <label class="field">
-          <span>Rarity</span>
+          <span class="sr">Rarity</span>
           <select id="f-rarity">
-            <option value="">All</option>
+            <option value="">Rarity: all</option>
             <option value="5">5★</option>
             <option value="4">4★</option>
           </select>
         </label>
       </form>
       <p id="status" class="status" role="status">Loading characters…</p>
-      <ul id="grid" class="grid"></ul>
+      <div class="scroll"><ul id="grid" class="grid"></ul></div>
     </section>
 
     <section id="view-favorites" class="view" hidden>
       <div class="row">
-        <h1>Favorites</h1>
-        <button id="clear-favs" type="button" class="btn ghost">Clear all</button>
+        <p id="fav-status" class="status" role="status"></p>
+        <button id="clear-favs" type="button" class="btn ghost small">Clear all</button>
       </div>
-      <p id="fav-status" class="status" role="status"></p>
-      <ul id="fav-grid" class="grid"></ul>
+      <div class="scroll"><ul id="fav-grid" class="grid"></ul></div>
     </section>
 
-    <section id="view-about" class="view" hidden>
-      <h1>About</h1>
+    <section id="view-about" class="view prose" hidden>
+      <h2>About</h2>
       <p>Browse every Honkai: Star Rail character, filter by Path, Element and rarity, and open a character to see their kit, level 80 stats and everything they need to ascend. Favorites are saved on this device.</p>
       <p>A remake of my 2022 Genshin Impact Team and Info Builder (RIT IGME 330), rebuilt for Star Rail.</p>
       <p class="fine">Character data and images come from the community dataset <a href="https://github.com/Mar-7th/StarRailRes" target="_blank" rel="noopener">StarRailRes</a>. This is an unofficial fan project, not affiliated with or endorsed by HoYoverse. Honkai: Star Rail and all related names and art belong to HoYoverse.</p>
@@ -64,13 +85,14 @@
   </main>
 
   <dialog id="detail" aria-labelledby="d-name">
-    <div class="detail">
+    <div class="detail" tabindex="-1" autofocus>
       <button type="button" class="close" id="d-close" aria-label="Close">×</button>
       <img id="d-img" class="d-img" alt="">
       <div class="d-body">
+        <p id="d-stars" class="stars"></p>
         <h2 id="d-name"></h2>
         <p id="d-meta" class="meta"></p>
-        <button id="d-fav" type="button" class="btn"></button>
+        <button id="d-fav" type="button" class="btn primary"></button>
         <div id="d-info"><p class="status">Loading details…</p></div>
       </div>
     </div>
