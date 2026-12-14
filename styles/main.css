@@ -421,6 +421,37 @@ button.card { font: inherit; cursor: pointer; width: 100%; }
 #team-mats-btn { justify-self: start; }
 .panel .mats { grid-template-columns: 1fr; }
 
+/* ---------- Drag and drop ---------- */
+.pick, .slots { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pick img, .slot img { -webkit-user-drag: none; }
+html.dragging, html.dragging * { cursor: grabbing !important; }
+.card.is-dragging, .slot.is-dragging { opacity: 0.35; }
+.drag-ghost {
+  position: fixed; left: 0; top: 0; z-index: 100;
+  width: 5.5rem; height: 5.5rem;
+  border-radius: 12px;
+  background: var(--surface-2) center / cover no-repeat;
+  border: 2px solid var(--el, var(--accent));
+  box-shadow: 0 16px 34px -10px #000, 0 0 22px -4px var(--el, var(--accent));
+  pointer-events: none;
+  transition: opacity 0.18s ease, scale 0.18s ease;
+  scale: 1.05;
+}
+.drag-ghost.will-remove { opacity: 0.55; border-color: #ff8a7a; box-shadow: 0 16px 34px -10px #000; filter: grayscale(0.8); }
+.drag-ghost.dropped { scale: 0.6; opacity: 0; }
+.drag-ghost.fly-back { opacity: 0; }
+.slots.drop-ready .slot { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.slots.drop-ready .slot.empty { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.slots.drop-ready .slot.empty .plus { animation: pulse 0.9s ease-in-out infinite alternate; }
+.slot.drop-hover { transform: scale(1.04); box-shadow: 0 0 0 2px var(--accent), 0 10px 30px -10px var(--accent); }
+.slot.empty.drop-hover { background: color-mix(in srgb, var(--accent) 12%, transparent); border-style: solid; }
+.slot.armed { border: 1.5px solid var(--accent); }
+.slot.armed .slot-add { color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.slot.armed .plus { animation: pulse 0.9s ease-in-out infinite alternate; }
+.slot.flash { animation: land 0.35s ease-out; }
+@keyframes pulse { from { scale: 1; } to { scale: 1.25; } }
+@keyframes land { from { transform: scale(0.9); filter: brightness(1.6); } to { transform: none; filter: none; } }
+
 /* ---------- Small screens ---------- */
 @media (max-width: 640px) {
   .header-links a:first-child { display: none; }
@@ -463,6 +494,7 @@ button.card { font: inherit; cursor: pointer; width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .slot.flash, .slots.drop-ready .slot.empty .plus, .slot.armed .plus { animation: none; }
   .card { transition: none; }
   .card:hover { transform: none; }
 }

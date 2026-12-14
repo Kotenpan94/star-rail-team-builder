@@ -10,7 +10,7 @@ A remake of my Genshin Impact Team and Info Builder (RIT IGME 330, fall 2022), r
 ![Building a team of Robin, Kafka, Fu Xuan and Blade, showing the team's materials, saving it, and opening Kafka's details](media/demo.gif)
 
 ## Features
-- **Team**: four slots. Tap characters in the picker to add or remove them. Only one Trailblazer or March 7th fits per team, as in the game.
+- **Team**: four slots. Drag characters from the picker onto a slot (press and hold first on a phone), drag between slots to swap, or drag a member out to remove them. Tapping still works too: tap a character to add or remove them, or tap an empty slot first to choose where they go. Only one Trailblazer or March 7th fits per team, as in the game.
 - **Team check**: damage, support and sustain by Path, which of the seven elements the team covers, and short tips ("No sustain", "Balanced lineup").
 - **Team materials**: every Credit and ascension material all four characters need from level 20 to 80, added up.
 - **Save and share**: name and save teams on your device, or copy a link (`#/team/1309,1005,1208,1205`) that rebuilds the team for anyone.
@@ -40,6 +40,7 @@ Pushing to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`).
 ## Code
 - `index.html`: the page, tabs and the character detail dialog
 - `src/api.js`: loads and caches StarRailRes data, Trailblazer naming, level 80 stats, ascension totals and kit
+- `src/drag.js`: drag and drop for mouse and touch
 - `src/team.js`: team slots, saved teams, share links and the team check
 - `src/store.js`: favorites
 - `src/main.js`: rendering, routing (`#/team`, `#/characters`, `#/favorites`, `#/about`, `#/c/<id>`) and events

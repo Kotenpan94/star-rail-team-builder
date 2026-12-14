@@ -4,6 +4,7 @@ import {
   SIZE, ROLE, ROLE_LABEL, analyse, loadTeam, saveTeam, teamToHash, teamFromHash,
   getSavedTeams, saveNamedTeam, deleteSavedTeam,
 } from "./team.js";
+import { enableDrag } from "./drag.js";
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -26,6 +27,8 @@ const ui = {
 
 let roster = null;
 let team = loadTeam();
+let armedSlot = null; // an empty slot the person tapped: the next pick goes there
+let flashSlot = null; // slot to animate after the next render
 
 const matches = (c, query) => query.trim().toLowerCase().split(/\s+/).filter(Boolean).every((w) => c.search.includes(w));
 const icons = (c) => `
@@ -107,16 +110,54 @@ function addToTeam(c) {
     toast(`Only one ${c.name} can be in a team.`);
     return "blocked";
   }
-  const free = team.indexOf(null);
+  const free = armedSlot !== null && !team[armedSlot] ? armedSlot : team.indexOf(null);
+  armedSlot = null;
   if (free === -1) {
     toast("The team is full. Remove someone first.");
     return "full";
   }
   const next = [...team];
   next[free] = c.id;
+  flashSlot = free;
   setTeam(next);
   toast(`${c.displayName} joined the team.`);
   return "added";
+}
+
+// Drag and drop: a picker card onto a slot, or one slot onto another.
+function dropOnSlot({ id, from, to }) {
+  const c = findCharacter(id);
+  if (!c) return;
+  const next = [...team];
+  if (from !== null) {
+    if (from === to) return;
+    [next[from], next[to]] = [next[to], next[from]];
+    flashSlot = to;
+    setTeam(next);
+    toast(next[from] ? "Swapped places." : `Moved ${c.displayName} to slot ${to + 1}.`);
+    return;
+  }
+  const at = team.indexOf(id);
+  if (at !== -1) {
+    // Already in the team: dropping on another slot moves them there.
+    if (at === to) return;
+    [next[at], next[to]] = [next[to], next[at]];
+    flashSlot = to;
+    setTeam(next);
+    toast(`Moved ${c.displayName} to slot ${to + 1}.`);
+    return;
+  }
+  const twin = team.findIndex((tid) => tid && findCharacter(tid)?.name === c.name);
+  if (twin !== -1 && twin !== to) {
+    toast(`Only one ${c.name} can be in a team.`);
+    return;
+  }
+  const replaced = team[to] ? findCharacter(team[to]) : null;
+  next[to] = id;
+  armedSlot = null;
+  flashSlot = to;
+  setTeam(next);
+  toast(replaced ? `${c.displayName} replaced ${replaced.displayName}.` : `${c.displayName} joined the team.`);
 }
 
 function removeFromTeam(i) {
@@ -132,9 +173,9 @@ function renderSlots() {
   ui.slots.innerHTML = ms
     .map((c, i) =>
       c
-        ? `<li class="slot filled r${c.rarity}" data-el="${esc(c.element)}">
-            <a class="slot-art" href="#/c/${c.id}" aria-label="${esc(c.displayName)} details">
-              <img src="${asset(c.preview)}" alt="" loading="lazy">
+        ? `<li class="slot filled r${c.rarity}${flashSlot === i ? " flash" : ""}" data-el="${esc(c.element)}" data-drop-slot="${i}" data-drag-slot="${i}" data-drag-character="${c.id}">
+            <a class="slot-art" href="#/c/${c.id}" aria-label="${esc(c.displayName)} details" draggable="false">
+              <img src="${asset(c.preview)}" alt="" draggable="false">
             </a>
             <div class="slot-info">
               <span class="name">${esc(c.displayName)}</span>
@@ -142,13 +183,14 @@ function renderSlots() {
             </div>
             <button type="button" class="slot-remove" data-slot="${i}" aria-label="Remove ${esc(c.displayName)}">×</button>
           </li>`
-        : `<li class="slot empty">
-            <button type="button" class="slot-add" data-slot="${i}">
-              <span class="plus" aria-hidden="true">+</span><span>Slot ${i + 1}</span>
+        : `<li class="slot empty${armedSlot === i ? " armed" : ""}" data-drop-slot="${i}">
+            <button type="button" class="slot-add" data-slot="${i}" aria-pressed="${armedSlot === i}">
+              <span class="plus" aria-hidden="true">+</span><span>${armedSlot === i ? "Pick someone" : `Slot ${i + 1}`}</span>
             </button>
           </li>`
     )
     .join("");
+  flashSlot = null;
 }
 
 function renderPicker() {
@@ -157,9 +199,9 @@ function renderPicker() {
     .map((c) => {
       const chosen = team.includes(c.id);
       return `<li>
-        <button type="button" class="card pick r${c.rarity}${chosen ? " chosen" : ""}" data-id="${c.id}" data-el="${esc(c.element)}" aria-pressed="${chosen}"
-          title="${chosen ? "Remove from" : "Add to"} team">
-          <img src="${asset(c.icon)}" alt="" loading="lazy" width="80" height="80">
+        <button type="button" class="card pick r${c.rarity}${chosen ? " chosen" : ""}" data-id="${c.id}" data-drag-id="${c.id}" data-el="${esc(c.element)}" aria-pressed="${chosen}"
+          title="${chosen ? "Remove from" : "Add to"} team (or drag onto a slot)">
+          <img src="${asset(c.icon)}" alt="" loading="lazy" width="80" height="80" draggable="false">
           <span class="name">${esc(c.displayName)}</span>
           <span class="tags">${icons(c)}</span>
           ${chosen ? '<span class="check" aria-hidden="true">✓</span>' : ""}
@@ -188,7 +230,7 @@ function renderCheck() {
     .join("");
   $("#tips").innerHTML = ms.length
     ? tips.map((t) => `<li class="tip ${t.level}">${esc(t.text)}</li>`).join("")
-    : '<li class="tip info">Pick up to four characters below, or tap a slot.</li>';
+    : '<li class="tip info">Drag characters onto the slots, or tap one to add it. On a phone, press and hold to drag.</li>';
 }
 
 function renderSaved() {
@@ -401,9 +443,12 @@ ui.pickGrid.addEventListener("click", (e) => {
 ui.slots.addEventListener("click", (e) => {
   const rm = e.target.closest(".slot-remove");
   if (rm) return removeFromTeam(Number(rm.dataset.slot));
-  if (e.target.closest(".slot-add")) {
-    ui.tq.focus();
-    ui.tq.scrollIntoView({ block: "nearest" });
+  const add = e.target.closest(".slot-add");
+  if (add) {
+    const i = Number(add.dataset.slot);
+    armedSlot = armedSlot === i ? null : i;
+    renderSlots();
+    if (armedSlot !== null) toast(`Pick a character for slot ${i + 1}.`);
   }
 });
 
@@ -490,6 +535,14 @@ ui.dialog.addEventListener("click", (e) => {
 });
 
 window.addEventListener("hashchange", route);
+
+enableDrag({
+  root: $("#view-team"),
+  slotsEl: ui.slots,
+  onDrop: dropOnSlot,
+  onRemove: removeFromTeam,
+  canStart: () => !!roster,
+});
 
 // ---------- start ----------
 
